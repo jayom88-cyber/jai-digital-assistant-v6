@@ -1,0 +1,56 @@
+[
+  {
+    "filename": "jay-rio.jpg",
+    "target_state": "POSTER",
+    "duration_sec": 0.04,
+    "resolution": "1080x1080",
+    "fps": null,
+    "has_audio": false,
+    "size_bytes": 67420
+  },
+  {
+    "filename": "jay-rio-idle.mp4",
+    "target_state": "IDLE",
+    "duration_sec": 3.208,
+    "resolution": "1080x1080",
+    "fps": 24.0,
+    "has_audio": false,
+    "size_bytes": 578605
+  },
+  {
+    "filename": "jay-rio-intro.mp4",
+    "target_state": "GREETING",
+    "duration_sec": 4.917,
+    "resolution": "1080x1080",
+    "fps": 24.0,
+    "has_audio": true,
+    "size_bytes": 1205648
+  },
+  {
+    "filename": "jay-rio-listening.mp4",
+    "target_state": "LISTENING",
+    "duration_sec": 4.208,
+    "resolution": "1080x1080",
+    "fps": 24.0,
+    "has_audio": false,
+    "size_bytes": 879864
+  },
+  {
+    "filename": "jay-rio-speech-replica.mp4",
+    "target_state": "SPEAKING",
+    "duration_sec": 6.0,
+    "resolution": "1080x1080",
+    "fps": 24.0,
+    "has_audio": false,
+    "size_bytes": 1613562
+  },
+  {
+    "filename": "jay-rio-speech-replica-direct.mp4",
+    "target_state": "SPEAKING_DIRECT",
+    "duration_sec": 5.375,
+    "resolution": "1080x1080",
+    "fps": 24.0,
+    "has_audio": false,
+    "size_bytes": 1467889
+  }
+]

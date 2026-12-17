@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">JAI-APP</string>
+    <string name="title_activity_main">JAI-APP</string>
+    <string name="package_name">com.jaiverse.jaiapp</string>
+    <string name="custom_url_scheme">com.jaiverse.jaiapp</string>
+</resources>

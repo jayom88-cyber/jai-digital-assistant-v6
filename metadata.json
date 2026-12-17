@@ -1,0 +1,6 @@
+{
+  "name": "JAI-APP",
+  "description": "JAI-VERSE'S DIGITAL ASSISTANT (v4.0) — Thought-Partner & Local-First Neuro-Symbolic Engine",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
