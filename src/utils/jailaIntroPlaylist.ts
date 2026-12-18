@@ -114,12 +114,17 @@ export function getDayOfYear(date: Date = new Date()): number {
   return Math.max(0, Math.round((currentDay.getTime() - startOfYear.getTime()) / 86400000));
 }
 
+export const ACTIVE_JAILA_WEEK_LOCK: 1 | 2 | 3 | 4 | 'auto' = 1;
+
 /**
  * Tier 1 deterministic weekly master video selection:
  * Rotates across the 4 master clips by week of year (`Math.floor(dayOfYear / 7) % 4`)
  * across all 12 months.
  */
 export function selectWeeklyMasterIntroClip(now: Date = new Date()): JailaIntroClip {
+  if (ACTIVE_JAILA_WEEK_LOCK !== 'auto') {
+    return JAILA_INTRO_CLIPS[ACTIVE_JAILA_WEEK_LOCK - 1];
+  }
   const dayOfYear = getDayOfYear(now);
   const index = Math.floor(dayOfYear / 7) % JAILA_INTRO_CLIPS.length;
   return JAILA_INTRO_CLIPS[index];

@@ -59,6 +59,7 @@ import { EasterEgg, matchEasterEgg } from './utils/easterEggs';
 import {
   claimSessionGreetingMode,
   claimIntraDayReturnGreeting,
+  claimNextShuffledGreeting,
   classifyThoughtStreamPacing,
   createEndOfReplySmileController,
   getSpeechToggleIcon,
@@ -77,6 +78,7 @@ import {
   type ThoughtStreamStep,
   type ThoughtStreamTier,
 } from './utils/jailaIntroPlaylist';
+import { triggerHaptic } from './utils/haptics';
 
 export type ForgeToolKey = 'liveVoice' | 'visualForge' | 'motionForge' | 'audioForge';
 
@@ -909,6 +911,7 @@ export default function App() {
   };
 
   const handleForgeTrigger = (toolKey: ForgeToolKey) => {
+    triggerHaptic('light');
     const toolMeta: Record<ForgeToolKey, { name: string; open: () => void }> = {
       liveVoice: {
         name: 'Live Voice Stream',
@@ -1714,6 +1717,7 @@ export default function App() {
   // Atomic teardown + clean persona activation handshake (JAI / JAY-RIO / JAILA)
   const handlePersonaSwitch = (nextMode: SkinMode) => {
     if (nextMode === skinMode) return;
+    triggerHaptic('light');
 
     // 1. Increment generation token so any in-flight async voice callbacks drop immediately
     personaSwitchGenRef.current += 1;
@@ -2821,6 +2825,7 @@ export default function App() {
   startSpeechRecognitionRef.current = startSpeechRecognition;
 
   const toggleMicrophone = () => {
+    triggerHaptic('light');
     if (isRecordingRef.current) {
       stopSpeechRecognition(true);
       if (handsFreeModeRef.current) {
@@ -2837,6 +2842,7 @@ export default function App() {
   };
 
   const toggleHandsFree = () => {
+    triggerHaptic('light');
     const next = !handsFreeModeRef.current;
     handsFreeModeRef.current = next;
     setHandsFreeMode(next);
@@ -2862,6 +2868,7 @@ export default function App() {
   const handleSendQuery = async (overrideQuery?: string) => {
     const query = (typeof overrideQuery === 'string' ? overrideQuery : promptText).trim();
     if (!query) return;
+    triggerHaptic('success');
 
     // Echo-safe: immediately pause/stop SpeechRecognition & clear any active smile timers
     stopSpeechRecognition(true);
@@ -3210,8 +3217,8 @@ export default function App() {
       <canvas ref={canvasElemRef} className="hidden" />
 
       {/* HEADER */}
-      <header className="px-6 py-3.5 border-b border-cyan-500/25 bg-[#0a081e]/80 backdrop-blur-md flex items-center justify-between z-30">
-        <div className="flex items-center gap-3">
+      <header className="px-3 sm:px-6 py-2.5 sm:py-3.5 pt-[max(0.75rem,env(safe-area-inset-top))] border-b border-cyan-500/25 bg-[#0a081e]/80 backdrop-blur-md flex items-center justify-between z-30">
+        <div className="flex items-center gap-3 min-w-0">
           <div
             onClick={() => {
               if (secretKnockRef.current.registerTap()) {
@@ -3301,7 +3308,7 @@ export default function App() {
           <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 mb-2">
             {/* Left Cluster: Compact 4-Column Sovereign Toolchain Mini-Cards */}
             <div
-              className="grid grid-cols-4 gap-1.5 flex-1 min-w-0 max-w-[310px]"
+              className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-1.5 w-full sm:w-auto sm:flex-1 min-w-0 sm:max-w-[310px]"
               role="group"
               aria-label="Sovereign Toolchains"
             >
@@ -3482,13 +3489,37 @@ export default function App() {
             </div>
 
             {/* MANDALA AVATAR */}
-            {skinMode === 'neutral' && (
+            {skinMode === 'neutral' && (() => {
+              const triggerMandalaWake = () => {
+                triggerHaptic('light');
+                const nextIdx = claimNextShuffledGreeting(48);
+                const vaultEntry = JAI_GREETINGS_VAULT[nextIdx % JAI_GREETINGS_VAULT.length];
+                const lang = resolveLanguage('auto');
+                const greetingText = vaultEntry
+                  ? vaultEntry.translations[lang] || vaultEntry.text
+                  : getSmartGreeting({ language: 'auto', markDelivered: false }).text;
+                setTranscriptLine(`"${greetingText}"`);
+                speakAutonomousResponse(greetingText, 'mandala-tap-' + Date.now());
+              };
+              return (
               <div className="absolute inset-0 z-10 flex items-center justify-center p-2 sm:p-3">
-                <div className={`gravitar-mandala-frame relative flex items-center justify-center transition-transform duration-500 ${
-                  fsmState === 'SPEAKING'
-                    ? 'scale-[1.04] drop-shadow-[0_0_42px_rgba(0,255,255,0.9)]'
-                    : 'scale-100 drop-shadow-[0_0_26px_rgba(0,255,255,0.75)]'
-                }`}>
+                <div
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Wake JAI Mandala"
+                  onClick={triggerMandalaWake}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      triggerMandalaWake();
+                    }
+                  }}
+                  className={`gravitar-mandala-frame cursor-pointer relative flex items-center justify-center transition-transform duration-500 ${
+                    fsmState === 'SPEAKING'
+                      ? 'scale-[1.04] drop-shadow-[0_0_42px_rgba(0,255,255,0.9)]'
+                      : 'scale-100 drop-shadow-[0_0_26px_rgba(0,255,255,0.75)]'
+                  }`}
+                >
                   {/* Proportional Ambient Radial Glow */}
                   <div className={`absolute w-[84%] h-[84%] rounded-full pointer-events-none blur-2xl transition-opacity duration-300 ${
                     fsmState === 'SPEAKING'
@@ -3535,7 +3566,8 @@ export default function App() {
                   </div>
                 </div>
               </div>
-            )}
+              );
+            })()}
 
             {/* JAY-RIO AVATAR — Manifest-Synced Multi-Layer Video Stage */}
             {skinMode === 'real' && (() => {
@@ -3602,7 +3634,7 @@ export default function App() {
                       loop
                       muted
                       playsInline
-                      preload="auto"
+                      preload="metadata"
                       onCanPlay={() => setJayRioListeningReady(true)}
                       onPlaying={() => setJayRioListeningReady(true)}
                       onError={() => setJayRioListeningReady(false)}
@@ -3621,7 +3653,7 @@ export default function App() {
                       loop
                       muted
                       playsInline
-                      preload="auto"
+                      preload="metadata"
                       onCanPlay={() => setJayRioSpeakingReady(true)}
                       onPlaying={() => setJayRioSpeakingReady(true)}
                       onError={() => setJayRioSpeakingReady(false)}
@@ -3640,7 +3672,7 @@ export default function App() {
                       loop
                       muted
                       playsInline
-                      preload="auto"
+                      preload="metadata"
                       onCanPlay={() => setJayRioSpeakingDirectReady(true)}
                       onPlaying={() => setJayRioSpeakingDirectReady(true)}
                       onError={() => setJayRioSpeakingDirectReady(false)}
@@ -3657,7 +3689,7 @@ export default function App() {
                       src={JAY_RIO_MEDIA.intro}
                       poster={JAY_RIO_MEDIA.poster}
                       playsInline
-                      preload="auto"
+                      preload="metadata"
                       onCanPlay={() => setJayRioIntroReady(true)}
                       onPlaying={() => setJayRioIntroReady(true)}
                       onEnded={() => {
@@ -3775,7 +3807,7 @@ export default function App() {
                       loop={!isPoseLockActive}
                       muted
                       playsInline
-                      preload="auto"
+                      preload="metadata"
                       onCanPlay={() => setThinkingReady(true)}
                       onPlaying={() => setThinkingReady(true)}
                       onEnded={(e) => {
@@ -3801,7 +3833,7 @@ export default function App() {
                       loop={!isPoseLockActive}
                       muted
                       playsInline
-                      preload="auto"
+                      preload="metadata"
                       onCanPlay={() => setThinkDeepReady(true)}
                       onPlaying={() => setThinkDeepReady(true)}
                       onEnded={(e) => {
@@ -3827,7 +3859,7 @@ export default function App() {
                       loop
                       muted
                       playsInline
-                      preload="auto"
+                      preload="metadata"
                       onCanPlay={() => setListeningReady(true)}
                       onPlaying={() => setListeningReady(true)}
                       onError={() => setListeningReady(false)}
@@ -3844,7 +3876,7 @@ export default function App() {
                       loop
                       muted
                       playsInline
-                      preload="auto"
+                      preload="metadata"
                       onCanPlay={() => setSpeakingReady(true)}
                       onError={() => setSpeakingReady(false)}
                       className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-[180ms] ease-in-out pointer-events-none ${
@@ -3858,7 +3890,7 @@ export default function App() {
                       src="/avatars/jaila-bargein.mp4"
                       muted
                       playsInline
-                      preload="auto"
+                      preload="metadata"
                       onCanPlay={() => setBargeinReady(true)}
                       onPlaying={() => setBargeinReady(true)}
                       onEnded={() => {
@@ -3880,7 +3912,7 @@ export default function App() {
                       loop={smilePhase !== 'idle' || idleMicroLifeActive}
                       muted
                       playsInline
-                      preload="auto"
+                      preload="metadata"
                       onCanPlay={() => setSmileReady(true)}
                       onPlaying={() => setSmileReady(true)}
                       onEnded={() => {
@@ -3909,7 +3941,7 @@ export default function App() {
                       src="/avatars/jaila-surprise.mp4"
                       muted
                       playsInline
-                      preload="auto"
+                      preload="metadata"
                       onCanPlay={() => setSurpriseReady(true)}
                       onPlaying={() => setSurpriseReady(true)}
                       onEnded={() => {
@@ -3930,7 +3962,7 @@ export default function App() {
                       src="/avatars/jaila-empathy.mp4"
                       muted
                       playsInline
-                      preload="auto"
+                      preload="metadata"
                       onCanPlay={() => setEmpathyReady(true)}
                       onPlaying={() => setEmpathyReady(true)}
                       onEnded={() => {
@@ -3951,7 +3983,7 @@ export default function App() {
                       src="/avatars/jaila-laugh.mp4"
                       muted
                       playsInline
-                      preload="auto"
+                      preload="metadata"
                       onCanPlay={() => setLaughReady(true)}
                       onPlaying={() => setLaughReady(true)}
                       onEnded={() => {
@@ -3973,7 +4005,7 @@ export default function App() {
                       poster="/avatars/jaila-resting.jpg"
                       muted={activeEasterEgg ? !activeEasterEgg.preserveAudio : true}
                       playsInline
-                      preload="auto"
+                      preload="metadata"
                       onCanPlay={(e) => {
                         setEasterEggReady(true);
                         const egg = activeEasterEggRef.current;

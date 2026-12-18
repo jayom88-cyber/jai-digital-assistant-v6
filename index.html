@@ -22,10 +22,8 @@
     <!-- TIER 2 OFFLINE NLP ENGINE: Compromise.js CDN -->
     <script src="https://unpkg.com/compromise@14.21.0"></script>
 
-    <!-- WebLLM Engine for In-Browser Llama 3 Inference via WebGPU -->
+    <!-- WebLLM Engine for In-Browser Llama 3 Inference via WebGPU (on-demand only) -->
     <script type="module">
-        import { CreateMLCEngine } from "https://esm.run/@mlc-ai/web-llm@0.2.89";
-
         window.JAI_LLAMA3_ENGINE = null;
 
         async function initLlama3Engine() {
@@ -47,6 +45,8 @@
             } catch (diagErr) {
                 console.warn("[JAI WebGPU Diagnostic] Adapter check warning:", diagErr);
             }
+
+            const { CreateMLCEngine } = await import("https://esm.run/@mlc-ai/web-llm@0.2.89");
 
             // Attempt 1: Standard Llama-3-8B-Instruct-q4f32_1-MLC
             try {
@@ -79,13 +79,7 @@
         }
 
         window.initLlama3Engine = initLlama3Engine;
-
-        // Ensure initialization triggers whether DOM is currently loading or already interactive
-        if (document.readyState === "loading") {
-            document.addEventListener("DOMContentLoaded", initLlama3Engine);
-        } else {
-            initLlama3Engine();
-        }
+        // Auto-init disabled on mount so zero GB model shards fetch unless explicitly triggered by the user.
     </script>
   </head>
   <body class="bg-[#03000a] text-slate-100 antialiased overflow-hidden selection:bg-cyan-500/30 selection:text-cyan-200">
