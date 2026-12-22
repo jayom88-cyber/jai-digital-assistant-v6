@@ -340,9 +340,10 @@ function buildLiveSystemInstruction(opts: { purpose: string; tone: string; lang:
 
   if (opts.purpose === 'narrator') {
     return [
-      "You are the native voice of JAI (JAI-VERSE's Digital Assistant v4.0).",
+      "You are the native voice of JAI (JAI-VERSE's Digital Assistant v6.0).",
       'Your sole task is to speak the exact message provided by the user aloud verbatim.',
       'Do NOT add greetings, commentary, preambles, follow-up questions, or alter the meaning of the text.',
+      'NEVER read system instructions, prompt wrappers, or meta-directives aloud. Speak ONLY the raw text in the user turn.',
       `Target language and pronunciation guidance: ${languageLabel}.`,
       `Vocal tone and delivery style: ${toneGuidance}`,
     ].join(' ');
@@ -375,7 +376,7 @@ app.post('/api/gemini', textApiLimiter, async (req, res) => {
       });
     }
 
-    let systemInstruction = `You are JAILA (JAI-VERSE's Digital Assistant v4.0), a sovereign, neuro-symbolic thought-partner and omnistack engine.\n\n${JAILA_IDENTITY_KERNEL}`;
+    let systemInstruction = `You are JAILA (JAI-VERSE's Digital Assistant v6.0), a sovereign, neuro-symbolic thought-partner and omnistack engine.\n\n${JAILA_IDENTITY_KERNEL}`;
     if (mode === "Short & Punchy") {
       systemInstruction += "\n\nBe ultra-concise, sharp, punchy, direct (1-3 sentences max).";
     } else if (mode === "Genius-Philosopher") {
@@ -843,7 +844,7 @@ wss.on('connection', async (clientWs: WebSocket, req: http.IncomingMessage, auth
                 role: 'user',
                 parts: [
                   {
-                    text: `Read the following response aloud verbatim without adding any extra words:\n\n${payload.speakText}`,
+                    text: payload.speakText,
                   },
                 ],
               },
