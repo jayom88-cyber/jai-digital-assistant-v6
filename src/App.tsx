@@ -3242,18 +3242,19 @@ export default function App() {
               }}
             />
           </div>
-          <div>
-            <h1 className="text-sm font-extrabold tracking-wider text-cyan-300">
-              JAI-VERSE&apos;S DIGITAL ASSISTANT (v6.0)
+          <div className="min-w-0">
+            <h1 className="text-xs sm:text-sm leading-tight font-extrabold tracking-wide sm:tracking-wider text-cyan-300">
+              <span className="sm:hidden">JAI DIGITAL ASSISTANT (v6.0)</span>
+              <span className="hidden sm:inline">JAI-VERSE&apos;S DIGITAL ASSISTANT (v6.0)</span>
             </h1>
-            <p className="text-[10px] uppercase tracking-widest text-slate-400 font-mono">
+            <p className="hidden sm:block text-[10px] uppercase tracking-widest text-slate-400 font-mono">
               Thought-Partner &amp; Local-First Neuro-Symbolic Engine
             </p>
           </div>
         </div>
 
         {/* Action Header Items */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           {/* Sovereign Vault Tier Badge / Paywall Trigger */}
           <button
             onClick={() => {
@@ -3302,13 +3303,13 @@ export default function App() {
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 p-4 sm:p-5 overflow-hidden z-10 max-w-[1700px] w-full mx-auto">
         
         {/* LEFT STAGE: Visualizer & Action Triggers (5 cols) */}
-        <section className="lg:col-span-5 gravitar-glass-hud rounded-2xl p-5 flex flex-col justify-between overflow-y-auto custom-scroll relative">
+        <section className="lg:col-span-5 gravitar-glass-hud rounded-2xl p-3 sm:p-5 flex flex-col justify-between overflow-y-auto custom-scroll relative">
           
           {/* Top Stage Header: Stacked vertically on mobile (< md), single horizontal row on desktop (md+) */}
-          <div className="flex flex-col gap-1.5 md:flex-row md:flex-nowrap md:items-center md:justify-between md:gap-2 mb-1.5 md:mb-2">
+          <div className="flex flex-col gap-2 md:flex-row md:flex-nowrap md:items-center md:justify-between md:gap-2 mb-1.5 md:mb-2">
             {/* Left Cluster: Ultra-compact 4-Column Sovereign Toolchain Mini-Cards */}
             <div
-              className="grid grid-cols-4 gap-1 md:gap-1.5 w-full md:w-auto md:flex-1 min-w-0 md:max-w-[310px]"
+              className="grid grid-cols-4 gap-1.5 sm:gap-3 md:gap-1.5 w-full md:w-auto md:flex-1 min-w-0 md:max-w-[310px]"
               role="group"
               aria-label="Sovereign Toolchains"
             >
@@ -3365,15 +3366,15 @@ export default function App() {
                     type="button"
                     onClick={() => handleForgeTrigger(tool.key)}
                     title={`${tool.title} (${isPro ? 'Pro · Unlimited' : isFreeAvailable ? '1/1 Free Weekly Pass' : `0/1 · Resets in ${getDaysUntilReset(tool.key)}d`})`}
-                    className={`flex flex-col items-center justify-center py-1 px-1 md:p-1.5 rounded-xl border transition-all cursor-pointer shadow-xs active:scale-95 min-w-0 ${tool.cardClasses}`}
+                    className={`flex flex-col items-center justify-center px-1 py-1.5 sm:p-2 md:p-1.5 rounded-xl border transition-all cursor-pointer shadow-xs active:scale-95 min-w-0 overflow-hidden ${tool.cardClasses}`}
                   >
                     {tool.icon}
-                    <span className="text-[9px] leading-tight md:leading-[1.1] font-bold font-mono text-center">
+                    <span className="text-[11px] sm:text-xs md:text-[9px] leading-tight md:leading-[1.1] font-bold font-mono text-center max-w-full">
                       <span className="block">{tool.line1}</span>
                       <span className="block">{tool.line2}</span>
                     </span>
                     <span
-                      className={`mt-0.5 md:mt-1 text-[8px] md:text-[7px] leading-none font-mono font-bold px-1 py-0 md:py-0.5 rounded-full border whitespace-nowrap ${badgeClasses}`}
+                      className={`mt-1 text-[8px] sm:text-[9px] md:text-[7px] leading-none font-mono font-bold px-1.5 py-0.5 rounded-full border whitespace-nowrap max-w-full truncate text-center ${badgeClasses}`}
                     >
                       {badgeText}
                     </span>
@@ -3383,7 +3384,7 @@ export default function App() {
             </div>
 
             {/* Right Cluster: Single-row left/right split on mobile (< md), stacked right-aligned on desktop (md+) */}
-            <div className="flex flex-row items-center justify-between gap-1.5 w-full md:w-auto md:flex-col md:items-end md:justify-center shrink-0 md:ml-auto">
+            <div className="flex flex-row flex-nowrap items-center justify-between gap-1 w-full md:w-auto md:flex-col md:items-end md:justify-center shrink-0 md:ml-auto overflow-x-auto">
               {/* Compact 3-Option Backdrop Mood Switcher */}
               <div
                 className="gravitar-glass-switcher rounded-full p-0.5 flex items-center gap-0.5 shrink-0"
@@ -3483,7 +3484,7 @@ export default function App() {
           {/* Visualizer Lens Area */}
           <div 
             id="avatar-gesture-card" 
-            className="mx-auto w-full flex-1 shrink-0 md:shrink aspect-[16/10] md:aspect-auto min-h-[220px] md:min-h-[240px] flex items-center justify-center relative overflow-hidden rounded-2xl gravitar-glass-bezel my-1.5 md:my-2"
+            className="mx-auto w-full flex-1 shrink-0 md:shrink aspect-[4/3] sm:aspect-[16/10] md:aspect-auto min-h-[230px] md:min-h-[240px] flex items-center justify-center relative overflow-hidden rounded-2xl gravitar-glass-bezel my-1.5 md:my-2"
           >
             {/* Unified Nebula Backdrop Stack across JAI, JAY-RIO, and JAILA with GPU Opacity Crossfades */}
             <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none" aria-hidden="true">
@@ -3536,7 +3537,7 @@ export default function App() {
                 speakAutonomousResponse(greetingText, 'mandala-tap-' + Date.now());
               };
               return (
-              <div className="absolute inset-0 z-10 flex items-center justify-center p-2 sm:p-3">
+              <div className="absolute inset-0 z-10 flex items-center justify-center p-3">
                 <div
                   role="button"
                   tabIndex={0}
@@ -4096,7 +4097,7 @@ export default function App() {
           </div>
 
           {/* EQ Matrix Visualizer Waveform */}
-          <div className="flex items-center justify-center gap-1.5 h-7 my-1.5" aria-label="Audio Visualizer Waveform">
+          <div className="flex items-center justify-center gap-1.5 h-6 sm:h-7 my-1 sm:my-1.5" aria-label="Audio Visualizer Waveform">
             {Array.from({ length: 12 }).map((_, i) => (
               <div key={i} className="eq-bar w-1.5 h-2 bg-gradient-to-t from-cyan-400 to-indigo-500 rounded-xs transition-transform duration-75" />
             ))}
@@ -4115,7 +4116,7 @@ export default function App() {
             const deckIcon = getSpeechToggleIcon(deckStatus);
 
             return (
-              <div className="bg-black/60 border border-slate-800 rounded-xl px-2.5 py-2 my-2 flex items-center gap-2">
+              <div className="bg-black/60 border border-slate-800 rounded-xl px-2.5 py-1.5 sm:py-2 my-1.5 sm:my-2 flex items-center gap-2">
                 <p className="flex-1 min-w-0 text-xs text-cyan-300 font-mono italic text-center truncate">
                   {activeEasterEgg?.preserveAudio ? '\u00A0' : (transcriptLine || '\u00A0')}
                 </p>
@@ -4270,19 +4271,19 @@ export default function App() {
         {/* RIGHT STAGE: Expansive Conversational Stream (7 cols) */}
         <section className="lg:col-span-7 bg-[#0a081e]/75 border border-slate-800 rounded-2xl flex flex-col shadow-2xl overflow-hidden">
           {/* Stream Header */}
-          <div className="px-6 py-3.5 border-b border-slate-800 bg-black/20 flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#00ffff]" />
-              <div>
-                <h2 className="text-sm font-bold text-white tracking-wide">Conversational Stream</h2>
-                <p className="text-[10px] text-slate-400 font-mono">Infinite Scroll-Locked Stenographer Feed</p>
+          <div className="px-3.5 py-2 sm:px-6 sm:py-3.5 border-b border-slate-800 bg-black/20 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+              <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 shrink-0 rounded-full bg-cyan-400 shadow-[0_0_8px_#00ffff]" />
+              <div className="min-w-0">
+                <h2 className="text-xs sm:text-sm font-bold text-white tracking-wide truncate">Conversational Stream</h2>
+                <p className="hidden sm:block text-[10px] text-slate-400 font-mono">Infinite Scroll-Locked Stenographer Feed</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <button
                 onClick={() => setMessages([])}
-                className="text-[11px] font-mono text-slate-400 hover:text-slate-200 border border-slate-800 hover:bg-slate-800/60 px-2.5 py-1 rounded-md transition-colors cursor-pointer"
+                className="text-[10px] sm:text-[11px] font-mono text-slate-400 hover:text-slate-200 border border-slate-800 hover:bg-slate-800/60 px-2 sm:px-2.5 py-1 rounded-md transition-colors cursor-pointer"
               >
                 Clear
               </button>
@@ -4294,14 +4295,14 @@ export default function App() {
                   onClick={() => setIsSparksPickerOpen((prev) => !prev)}
                   aria-expanded={isSparksPickerOpen}
                   aria-haspopup="menu"
-                  className={`flex items-center gap-1.5 text-[11px] font-mono border px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                  className={`flex items-center gap-1.5 text-[10px] sm:text-[11px] font-mono border px-2.5 py-1 rounded-full whitespace-nowrap transition-colors cursor-pointer ${
                     isSparksPickerOpen
                       ? 'text-cyan-200 border-cyan-400/60 bg-cyan-500/20'
                       : 'text-indigo-300 border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20'
                   }`}
                   title="Pick a lyrical prompt to spark conversation"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-cyan-300" />
+                  <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-cyan-300 shrink-0" />
                   <span>Poetic Sparks</span>
                 </button>
 
