@@ -3217,7 +3217,7 @@ export default function App() {
       <canvas ref={canvasElemRef} className="hidden" />
 
       {/* HEADER */}
-      <header className="px-3 sm:px-6 py-2.5 sm:py-3.5 pt-[max(0.75rem,env(safe-area-inset-top))] border-b border-cyan-500/25 bg-[#0a081e]/80 backdrop-blur-md flex items-center justify-between z-30">
+      <header className="shrink-0 px-3 md:px-6 pb-2.5 md:pb-3.5 pt-[max(1.25rem,env(safe-area-inset-top))] md:pt-3.5 border-b border-cyan-500/25 bg-[#0a081e]/80 backdrop-blur-md flex items-center justify-between gap-2 z-30">
         <div className="flex items-center gap-3 min-w-0">
           <div
             onClick={() => {
@@ -3225,7 +3225,7 @@ export default function App() {
                 setShowDevDock((prev) => !prev);
               }
             }}
-            className="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-400 via-indigo-500 to-purple-500 flex items-center justify-center font-black text-black text-lg shadow-[0_0_15px_rgba(0,255,255,0.4)] overflow-hidden cursor-pointer select-none"
+            className="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-tr from-cyan-400 via-indigo-500 to-purple-500 flex items-center justify-center font-black text-black text-lg shadow-[0_0_15px_rgba(0,255,255,0.4)] overflow-hidden cursor-pointer select-none"
           >
             <img 
               src="/assets/jai-mandala.jpg" 
@@ -3244,7 +3244,7 @@ export default function App() {
           </div>
           <div>
             <h1 className="text-sm font-extrabold tracking-wider text-cyan-300">
-              JAI-VERSE&apos;S DIGITAL ASSISTANT (v4.0)
+              JAI-VERSE&apos;S DIGITAL ASSISTANT (v6.0)
             </h1>
             <p className="text-[10px] uppercase tracking-widest text-slate-400 font-mono">
               Thought-Partner &amp; Local-First Neuro-Symbolic Engine
@@ -3304,11 +3304,11 @@ export default function App() {
         {/* LEFT STAGE: Visualizer & Action Triggers (5 cols) */}
         <section className="lg:col-span-5 gravitar-glass-hud rounded-2xl p-5 flex flex-col justify-between overflow-y-auto custom-scroll relative">
           
-          {/* Top Stage Header: Single Horizontal Row — 4 Toolchain Mini-Cards (Left) & Mood/Persona Stack (Right) */}
-          <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 mb-2">
-            {/* Left Cluster: Compact 4-Column Sovereign Toolchain Mini-Cards */}
+          {/* Top Stage Header: Stacked vertically on mobile (< md), single horizontal row on desktop (md+) */}
+          <div className="flex flex-col gap-1.5 md:flex-row md:flex-nowrap md:items-center md:justify-between md:gap-2 mb-1.5 md:mb-2">
+            {/* Left Cluster: Ultra-compact 4-Column Sovereign Toolchain Mini-Cards */}
             <div
-              className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-1.5 w-full sm:w-auto sm:flex-1 min-w-0 sm:max-w-[310px]"
+              className="grid grid-cols-4 gap-1 md:gap-1.5 w-full md:w-auto md:flex-1 min-w-0 md:max-w-[310px]"
               role="group"
               aria-label="Sovereign Toolchains"
             >
@@ -3365,15 +3365,15 @@ export default function App() {
                     type="button"
                     onClick={() => handleForgeTrigger(tool.key)}
                     title={`${tool.title} (${isPro ? 'Pro · Unlimited' : isFreeAvailable ? '1/1 Free Weekly Pass' : `0/1 · Resets in ${getDaysUntilReset(tool.key)}d`})`}
-                    className={`flex flex-col items-center justify-center p-1.5 rounded-xl border transition-all cursor-pointer shadow-xs active:scale-95 min-w-0 ${tool.cardClasses}`}
+                    className={`flex flex-col items-center justify-center py-1 px-1 md:p-1.5 rounded-xl border transition-all cursor-pointer shadow-xs active:scale-95 min-w-0 ${tool.cardClasses}`}
                   >
                     {tool.icon}
-                    <span className="text-[9px] leading-[1.1] font-bold font-mono text-center">
+                    <span className="text-[9px] leading-tight md:leading-[1.1] font-bold font-mono text-center">
                       <span className="block">{tool.line1}</span>
                       <span className="block">{tool.line2}</span>
                     </span>
                     <span
-                      className={`mt-1 text-[7px] leading-none font-mono font-bold px-1 py-0.5 rounded-full border whitespace-nowrap ${badgeClasses}`}
+                      className={`mt-0.5 md:mt-1 text-[8px] md:text-[7px] leading-none font-mono font-bold px-1 py-0 md:py-0.5 rounded-full border whitespace-nowrap ${badgeClasses}`}
                     >
                       {badgeText}
                     </span>
@@ -3382,11 +3382,11 @@ export default function App() {
               })}
             </div>
 
-            {/* Right Cluster: Backdrop Mood Switcher Stacked Directly Above Persona Triad Pills */}
-            <div className="flex flex-col items-end justify-center gap-1.5 shrink-0 ml-auto">
+            {/* Right Cluster: Single-row left/right split on mobile (< md), stacked right-aligned on desktop (md+) */}
+            <div className="flex flex-row items-center justify-between gap-1.5 w-full md:w-auto md:flex-col md:items-end md:justify-center shrink-0 md:ml-auto">
               {/* Compact 3-Option Backdrop Mood Switcher */}
               <div
-                className="gravitar-glass-switcher rounded-full p-0.5 flex items-center gap-0.5"
+                className="gravitar-glass-switcher rounded-full p-0.5 flex items-center gap-0.5 shrink-0"
                 role="group"
                 aria-label="Backdrop Mood Treatment"
               >
@@ -3402,7 +3402,7 @@ export default function App() {
                       type="button"
                       onClick={() => handleBackdropMoodChange(item.id)}
                       aria-pressed={isMoodActive}
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-mono font-semibold tracking-wide whitespace-nowrap transition-all cursor-pointer ${
+                      className={`rounded-full px-1.5 py-0.5 text-[9px] md:px-2 md:text-[10px] font-mono font-semibold tracking-wide whitespace-nowrap transition-all cursor-pointer ${
                         isMoodActive
                           ? 'bg-white/18 text-cyan-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]'
                           : 'text-slate-300/80 hover:text-white hover:bg-white/8'
@@ -3415,7 +3415,7 @@ export default function App() {
               </div>
 
               {/* Triad Mode Pills */}
-              <div className="flex items-center justify-end gap-[6px]">
+              <div className="flex items-center justify-end gap-1 md:gap-[6px] shrink-0">
                 {(['neutral', 'real', 'female'] as SkinMode[]).map((mode) => {
                   const isActive = skinMode === mode;
                   const label = mode === 'neutral' ? 'JAI' : mode === 'real' ? 'JAY-RIO' : 'JAILA';
@@ -3435,8 +3435,42 @@ export default function App() {
                   return (
                     <button
                       key={mode}
-                      onClick={() => handlePersonaSwitch(mode)}
-                      className={`gravitar-glass-pill rounded-full px-3 py-1 text-xs font-semibold tracking-wider whitespace-nowrap transition-all cursor-pointer font-mono uppercase ${tintClasses}`}
+                      onClick={() => {
+                        handlePersonaSwitch(mode);
+                        if (mode === 'female') {
+                          try {
+                            const liveAudioCtx = (geminiLiveVoice as unknown as { audioCtx?: AudioContext | null }).audioCtx;
+                            if (liveAudioCtx && liveAudioCtx.state === 'suspended') {
+                              liveAudioCtx.resume().catch(() => {});
+                            } else if (typeof window !== 'undefined') {
+                              const AudioCtx =
+                                window.AudioContext ||
+                                (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+                              if (AudioCtx) {
+                                const unlockCtx = new AudioCtx();
+                                unlockCtx
+                                  .resume()
+                                  .then(() => unlockCtx.close().catch(() => {}))
+                                  .catch(() => {});
+                              }
+                            }
+                            if (typeof window !== 'undefined' && window.speechSynthesis) {
+                              window.speechSynthesis.resume();
+                              const primer = new SpeechSynthesisUtterance('');
+                              primer.volume = 0;
+                              window.speechSynthesis.speak(primer);
+                            }
+                            const jailaVideo = easterEggVideoRef.current;
+                            if (jailaVideo) {
+                              jailaVideo.muted = false;
+                              jailaVideo.play().catch(() => {});
+                            }
+                          } catch {
+                            // Ignore iOS audio unlock errors
+                          }
+                        }
+                      }}
+                      className={`gravitar-glass-pill rounded-full px-1.5 py-0.5 text-[9px] md:px-3 md:py-1 md:text-xs font-semibold tracking-wider whitespace-nowrap transition-all cursor-pointer font-mono uppercase ${tintClasses}`}
                     >
                       {label}
                     </button>
@@ -3449,7 +3483,7 @@ export default function App() {
           {/* Visualizer Lens Area */}
           <div 
             id="avatar-gesture-card" 
-            className="flex-1 min-h-[240px] flex items-center justify-center relative overflow-hidden rounded-2xl gravitar-glass-bezel my-2"
+            className="mx-auto w-full flex-1 shrink-0 md:shrink aspect-[16/10] md:aspect-auto min-h-[220px] md:min-h-[240px] flex items-center justify-center relative overflow-hidden rounded-2xl gravitar-glass-bezel my-1.5 md:my-2"
           >
             {/* Unified Nebula Backdrop Stack across JAI, JAY-RIO, and JAILA with GPU Opacity Crossfades */}
             <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none" aria-hidden="true">
@@ -4155,7 +4189,7 @@ export default function App() {
                   value={promptText}
                   onChange={(e) => setPromptText(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleSendQuery()}
-                  placeholder={fsmState === 'LISTENING' ? 'Listening...' : 'Ask Jai (Math, Ideas, Sparks)...'}
+                  placeholder={fsmState === 'LISTENING' ? 'Listening...' : `Ask ${skinMode === 'neutral' ? 'JAI' : skinMode === 'real' ? 'JAY-RIO' : 'JAILA'} (Math, Ideas, Sparks)...`}
                   className="flex-1 min-w-0 bg-transparent border-none text-xs text-slate-100 placeholder-slate-500 focus:outline-none px-2 font-mono"
                 />
 
@@ -4214,7 +4248,7 @@ export default function App() {
             )}
 
             <p className="mt-1.5 text-center text-[11px] text-zinc-500 tracking-wide">
-              JAILA is an AI—please double-check important responses.
+              {skinMode === 'neutral' ? 'JAI' : skinMode === 'real' ? 'JAY-RIO' : 'JAILA'} is an AI—please double-check important responses.
             </p>
 
             <div className="flex items-center justify-between px-1 mt-2 text-[10px] font-mono text-slate-400">
