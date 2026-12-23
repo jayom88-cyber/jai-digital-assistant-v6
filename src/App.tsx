@@ -3217,7 +3217,7 @@ export default function App() {
       <canvas ref={canvasElemRef} className="hidden" />
 
       {/* HEADER */}
-      <header className="shrink-0 px-3 md:px-6 pb-2.5 md:pb-3.5 pt-[max(1.25rem,env(safe-area-inset-top))] md:pt-3.5 border-b border-cyan-500/25 bg-[#0a081e]/80 backdrop-blur-md flex items-center justify-between gap-2 z-30">
+      <header className="shrink-0 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] md:px-6 pb-2.5 md:pb-3.5 pt-[max(1.75rem,env(safe-area-inset-top))] md:pt-3.5 border-b border-cyan-500/25 bg-[#0a081e]/80 backdrop-blur-md flex items-center justify-between gap-2 z-30">
         <div className="flex items-center gap-3 min-w-0">
           <div
             onClick={() => {
@@ -3422,52 +3422,51 @@ export default function App() {
                   const tintClasses =
                     mode === 'neutral'
                       ? isActive
-                        ? 'ring-1 ring-cyan-400/75 text-cyan-100 shadow-[0_0_14px_rgba(34,211,238,0.32)]'
+                        ? 'bg-cyan-500/25 ring-2 ring-cyan-400 text-cyan-50 shadow-[0_0_14px_rgba(34,211,238,0.45)] font-bold'
                         : 'text-cyan-200/80 hover:text-cyan-100'
                       : mode === 'real'
                         ? isActive
-                          ? 'ring-1 ring-rose-400/75 text-rose-100 shadow-[0_0_14px_rgba(244,63,94,0.32)]'
+                          ? 'bg-rose-500/25 ring-2 ring-rose-400 text-rose-50 shadow-[0_0_14px_rgba(244,63,94,0.45)] font-bold'
                           : 'text-rose-200/80 hover:text-rose-100'
                         : isActive
-                          ? 'ring-1 ring-fuchsia-400/75 text-fuchsia-100 shadow-[0_0_14px_rgba(217,70,239,0.32)]'
+                          ? 'bg-fuchsia-500/25 ring-2 ring-fuchsia-400 text-fuchsia-50 shadow-[0_0_14px_rgba(217,70,239,0.45)] font-bold'
                           : 'text-fuchsia-200/80 hover:text-fuchsia-100';
 
                   return (
                     <button
                       key={mode}
+                      aria-pressed={isActive}
                       onClick={() => {
                         handlePersonaSwitch(mode);
-                        if (mode === 'female') {
-                          try {
-                            const liveAudioCtx = (geminiLiveVoice as unknown as { audioCtx?: AudioContext | null }).audioCtx;
-                            if (liveAudioCtx && liveAudioCtx.state === 'suspended') {
-                              liveAudioCtx.resume().catch(() => {});
-                            } else if (typeof window !== 'undefined') {
-                              const AudioCtx =
-                                window.AudioContext ||
-                                (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-                              if (AudioCtx) {
-                                const unlockCtx = new AudioCtx();
-                                unlockCtx
-                                  .resume()
-                                  .then(() => unlockCtx.close().catch(() => {}))
-                                  .catch(() => {});
-                              }
+                        try {
+                          const liveAudioCtx = (geminiLiveVoice as unknown as { audioCtx?: AudioContext | null }).audioCtx;
+                          if (liveAudioCtx && liveAudioCtx.state === 'suspended') {
+                            liveAudioCtx.resume().catch(() => {});
+                          } else if (typeof window !== 'undefined') {
+                            const AudioCtx =
+                              window.AudioContext ||
+                              (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+                            if (AudioCtx) {
+                              const unlockCtx = new AudioCtx();
+                              unlockCtx
+                                .resume()
+                                .then(() => unlockCtx.close().catch(() => {}))
+                                .catch(() => {});
                             }
-                            if (typeof window !== 'undefined' && window.speechSynthesis) {
-                              window.speechSynthesis.resume();
-                              const primer = new SpeechSynthesisUtterance('');
-                              primer.volume = 0;
-                              window.speechSynthesis.speak(primer);
-                            }
-                            const jailaVideo = easterEggVideoRef.current;
-                            if (jailaVideo) {
-                              jailaVideo.muted = false;
-                              jailaVideo.play().catch(() => {});
-                            }
-                          } catch {
-                            // Ignore iOS audio unlock errors
                           }
+                          if (typeof window !== 'undefined' && window.speechSynthesis) {
+                            window.speechSynthesis.resume();
+                            const primer = new SpeechSynthesisUtterance('');
+                            primer.volume = 0;
+                            window.speechSynthesis.speak(primer);
+                          }
+                          const jailaVideo = easterEggVideoRef.current;
+                          if (jailaVideo) {
+                            jailaVideo.muted = false;
+                            jailaVideo.play().catch(() => {});
+                          }
+                        } catch {
+                          // Ignore iOS audio unlock errors
                         }
                       }}
                       className={`gravitar-glass-pill rounded-full px-1.5 py-0.5 text-[9px] md:px-3 md:py-1 md:text-xs font-semibold tracking-wider whitespace-nowrap transition-all cursor-pointer font-mono uppercase ${tintClasses}`}

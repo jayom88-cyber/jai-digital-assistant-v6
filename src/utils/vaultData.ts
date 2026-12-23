@@ -217,7 +217,7 @@ export async function resolveDictionaryQuery(word: string): Promise<string> {
       const data = await res.json();
       const def = data[0]?.meanings?.[0]?.definitions?.[0]?.definition;
       if (def) {
-        return `Tier 3: Cloud Dictionary — "${cleanWord}": ${def}`;
+        return `Cloud Dictionary — "${cleanWord}": ${def}`;
       }
     }
   } catch {
