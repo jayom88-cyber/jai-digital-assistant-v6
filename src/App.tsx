@@ -3299,7 +3299,7 @@ export default function App() {
           </div>
           <div>
             <h1 className="text-sm font-extrabold tracking-wider text-cyan-300">
-              JAI-VERSE&apos;S DIGITAL ASSISTANT (v4.0)
+              JAI-VERSE&apos;S DIGITAL ASSISTANT (v6.0)
             </h1>
             <p className="text-[10px] uppercase tracking-widest text-slate-400 font-mono">
               Thought-Partner &amp; Local-First Neuro-Symbolic Engine
@@ -3477,19 +3477,20 @@ export default function App() {
                   const tintClasses =
                     mode === 'neutral'
                       ? isActive
-                        ? 'ring-1 ring-cyan-400/75 text-cyan-100 shadow-[0_0_14px_rgba(34,211,238,0.32)]'
+                        ? 'bg-cyan-500/25 ring-2 ring-cyan-400 text-cyan-50 shadow-[0_0_14px_rgba(34,211,238,0.45)] font-bold'
                         : 'text-cyan-200/80 hover:text-cyan-100'
                       : mode === 'real'
                         ? isActive
-                          ? 'ring-1 ring-rose-400/75 text-rose-100 shadow-[0_0_14px_rgba(244,63,94,0.32)]'
+                          ? 'bg-rose-500/25 ring-2 ring-rose-400 text-rose-50 shadow-[0_0_14px_rgba(244,63,94,0.45)] font-bold'
                           : 'text-rose-200/80 hover:text-rose-100'
                         : isActive
-                          ? 'ring-1 ring-fuchsia-400/75 text-fuchsia-100 shadow-[0_0_14px_rgba(217,70,239,0.32)]'
+                          ? 'bg-fuchsia-500/25 ring-2 ring-fuchsia-400 text-fuchsia-50 shadow-[0_0_14px_rgba(217,70,239,0.45)] font-bold'
                           : 'text-fuchsia-200/80 hover:text-fuchsia-100';
 
                   return (
                     <button
                       key={mode}
+                      aria-pressed={isActive}
                       onClick={() => {
                         unlockAudioOnGesture();
                         handlePersonaSwitch(mode);
@@ -4138,10 +4139,15 @@ export default function App() {
               activeSpeechMsgId === deckTargetId ? speechPlaybackStatus : 'idle';
             const deckIcon = getSpeechToggleIcon(deckStatus);
 
+            const displayTranscriptLine =
+              transcriptLine === '"Sovereign J-Mandala Vault Active. Standing By..."'
+                ? `"Sovereign ${skinMode === 'neutral' ? 'J-Mandala' : skinMode === 'real' ? 'JAY-RIO' : 'JAILA'} Vault Active. Standing By..."`
+                : transcriptLine;
+
             return (
               <div className="bg-black/60 border border-slate-800 rounded-xl px-2.5 py-2 my-2 flex items-center gap-2">
                 <p className="flex-1 min-w-0 text-xs text-cyan-300 font-mono italic text-center truncate">
-                  {activeEasterEgg?.preserveAudio ? '\u00A0' : (transcriptLine || '\u00A0')}
+                  {activeEasterEgg?.preserveAudio ? '\u00A0' : (displayTranscriptLine || '\u00A0')}
                 </p>
                 {deckTargetText && !activeEasterEgg?.preserveAudio && (
                   <button
@@ -4213,7 +4219,7 @@ export default function App() {
                   value={promptText}
                   onChange={(e) => setPromptText(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleSendQuery()}
-                  placeholder={fsmState === 'LISTENING' ? 'Listening...' : 'Ask Jai (Math, Ideas, Sparks)...'}
+                  placeholder={fsmState === 'LISTENING' ? 'Listening...' : `Ask ${skinMode === 'neutral' ? 'JAI' : skinMode === 'real' ? 'JAY-RIO' : 'JAILA'} (Math, Ideas, Sparks)...`}
                   className="flex-1 min-w-0 bg-transparent border-none text-xs text-slate-100 placeholder-slate-500 focus:outline-none px-2 font-mono"
                 />
 
@@ -4272,7 +4278,7 @@ export default function App() {
             )}
 
             <p className="mt-1.5 text-center text-[11px] text-zinc-500 tracking-wide">
-              JAILA is an AI—please double-check important responses.
+              {skinMode === 'neutral' ? 'JAI' : skinMode === 'real' ? 'JAY-RIO' : 'JAILA'} is an AI—please double-check important responses.
             </p>
 
             <div className="flex items-center justify-between px-1 mt-2 text-[10px] font-mono text-slate-400">
@@ -4299,7 +4305,7 @@ export default function App() {
               <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#00ffff]" />
               <div>
                 <h2 className="text-sm font-bold text-white tracking-wide">Conversational Stream</h2>
-                <p className="text-[10px] text-slate-400 font-mono">Infinite Scroll-Locked Stenographer Feed</p>
+                <p className="text-[10px] text-slate-400 font-mono">Live Feed</p>
               </div>
             </div>
 
