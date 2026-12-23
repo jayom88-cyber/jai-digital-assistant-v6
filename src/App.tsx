@@ -969,7 +969,7 @@ export default function App() {
       setVaultCodeInput('');
       setTranscriptLine('"Sovereign Vault Pro Key Activated. Unlimited Cloud & Local Compute Unlocked."');
     } else {
-      setVaultFeedback({ type: 'error', message: 'Invalid activation code. Try JAIVERSE2026 or purchase a Founding Pass.' });
+      setVaultFeedback({ type: 'error', message: 'Invalid activation code. Please check your key or purchase a Founding Pass.' });
     }
   };
 
@@ -4275,7 +4275,7 @@ export default function App() {
               <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#00ffff]" />
               <div>
                 <h2 className="text-sm font-bold text-white tracking-wide">Conversational Stream</h2>
-                <p className="text-[10px] text-slate-400 font-mono">Infinite Scroll-Locked Stenographer Feed</p>
+                <p className="text-[10px] text-slate-400 font-mono">Live Feed</p>
               </div>
             </div>
 
@@ -4845,7 +4845,6 @@ export default function App() {
                   <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
                   Redeem Sovereign Vault Key
                 </label>
-                <span className="text-[10px] font-mono text-slate-400">Accepts JAIVERSE2026 or HOUDINI</span>
               </div>
 
               <div className="flex items-center gap-2">
@@ -4880,25 +4879,27 @@ export default function App() {
               )}
 
               {/* Developer Test Mode & Reset Controls */}
-              <div className="pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[10px] font-mono text-slate-400">Lead Architect Testing Controls:</span>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={handleToggleTier}
-                    className="text-[10px] font-mono px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 font-bold transition-colors cursor-pointer"
-                    title="Toggle between Pro and Free Sampler"
-                  >
-                    {subscriptionTier === 'premium' ? 'Switch to Free Sampler' : 'Test Pro Mode (Dev Preview)'}
-                  </button>
-                  <button
-                    onClick={handleResetQuotas}
-                    className="text-[10px] font-mono px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 transition-colors cursor-pointer"
-                    title="Reset weekly usage timestamps for all 4 tools"
-                  >
-                    Reset Weekly Quotas
-                  </button>
+              {false && (
+                <div className="pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[10px] font-mono text-slate-400">Lead Architect Testing Controls:</span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={handleToggleTier}
+                      className="text-[10px] font-mono px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 font-bold transition-colors cursor-pointer"
+                      title="Toggle between Pro and Free Sampler"
+                    >
+                      {subscriptionTier === 'premium' ? 'Switch to Free Sampler' : 'Test Pro Mode (Dev Preview)'}
+                    </button>
+                    <button
+                      onClick={handleResetQuotas}
+                      className="text-[10px] font-mono px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 transition-colors cursor-pointer"
+                      title="Reset weekly usage timestamps for all 4 tools"
+                    >
+                      Reset Weekly Quotas
+                    </button>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
 
           </div>
