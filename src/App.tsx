@@ -195,7 +195,7 @@ export function isDeepThinkingQuery(query: string): boolean {
   return tier === 'complex' || tier === 'analytical';
 }
 
-const POSE_LOCK_SAFETY_TIMEOUT_MS = 9500;
+const POSE_LOCK_SAFETY_TIMEOUT_MS = 3500;
 
 export function getLiveClockContext(now: Date = new Date()): string {
   let timeZone = 'UTC';
@@ -1533,6 +1533,40 @@ export default function App() {
     setTranscriptLine(egg.preserveAudio ? '' : `"✨ ${egg.name}"`);
   };
 
+  // Synchronous user-gesture audio unlock for iOS Safari / WebAudio & SpeechSynthesis
+  const unlockAudioOnGesture = () => {
+    try {
+      const liveVoiceInternal = geminiLiveVoice as unknown as {
+        audioCtx?: AudioContext | null;
+        ensureAudioContext?: (volume: number) => AudioContext;
+      };
+      if (liveVoiceInternal.audioCtx && liveVoiceInternal.audioCtx.state === 'suspended') {
+        liveVoiceInternal.audioCtx.resume().catch(() => {});
+      } else if (typeof liveVoiceInternal.ensureAudioContext === 'function') {
+        liveVoiceInternal.ensureAudioContext(ttsVolume);
+      } else if (typeof window !== 'undefined') {
+        const AudioCtx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (AudioCtx) {
+          const unlockCtx = new AudioCtx();
+          unlockCtx
+            .resume()
+            .then(() => unlockCtx.close().catch(() => {}))
+            .catch(() => {});
+        }
+      }
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        window.speechSynthesis.resume();
+        const primer = new SpeechSynthesisUtterance('');
+        primer.volume = 0;
+        window.speechSynthesis.speak(primer);
+      }
+    } catch {
+      // Ignore iOS audio unlock errors
+    }
+  };
+
   // Primary voice pipeline: Gemini Native Live Audio Stream (falls back to browser speechSynthesis only if offline/unavailable)
   const speakAutonomousResponse = async (text: string, msgId?: string) => {
     if (!text) {
@@ -1549,14 +1583,20 @@ export default function App() {
 
     const activeGen = personaSwitchGenRef.current;
 
-    // Universal Pose-Lock Gate: never allow any TTS callback to cut off an active thinking / think-deep / intro pose mid-motion
-    while (isPoseLockActiveRef.current) {
-      await thinkLockPromiseRef.current;
-      if (personaSwitchGenRef.current !== activeGen) return;
-    }
+    // Release any active pose lock immediately when the reply is ready to speak
+    resolveThinkLock();
 
-    // Echo-safe: ensure SpeechRecognition is halted and any prior smile timer is cleared before JAILA speaks
+    // Release active mic recognition & any live MediaStream audio tracks so iOS Safari switches back to loudspeaker
     stopSpeechRecognition(true);
+    if (videoElemRef.current?.srcObject instanceof MediaStream) {
+      videoElemRef.current.srcObject.getAudioTracks().forEach((track) => {
+        try {
+          track.stop();
+        } catch {
+          // Ignore track stop errors
+        }
+      });
+    }
     cancelEndOfReplySmile();
 
     const targetMsgId = msgId || `speech-${Date.now()}`;
@@ -1636,6 +1676,7 @@ export default function App() {
 
   // Single Unified Play / Pause Toggle Handler (▶ ↔ ")
   const handleToggleSpeechPlayback = (text: string, msgId: string) => {
+    unlockAudioOnGesture();
     const isSameTarget =
       activeSpeechMsgIdRef.current === msgId && speechPlaybackStatusRef.current !== 'idle';
     const transition = resolveSpeechToggleTransition(speechPlaybackStatusRef.current, isSameTarget);
@@ -2825,6 +2866,7 @@ export default function App() {
   startSpeechRecognitionRef.current = startSpeechRecognition;
 
   const toggleMicrophone = () => {
+    unlockAudioOnGesture();
     triggerHaptic('light');
     if (isRecordingRef.current) {
       stopSpeechRecognition(true);
@@ -2842,6 +2884,7 @@ export default function App() {
   };
 
   const toggleHandsFree = () => {
+    unlockAudioOnGesture();
     triggerHaptic('light');
     const next = !handsFreeModeRef.current;
     handsFreeModeRef.current = next;
@@ -2866,6 +2909,7 @@ export default function App() {
 
   // 8. Main Query Dispatch
   const handleSendQuery = async (overrideQuery?: string) => {
+    unlockAudioOnGesture();
     const query = (typeof overrideQuery === 'string' ? overrideQuery : promptText).trim();
     if (!query) return;
     triggerHaptic('success');
@@ -2964,13 +3008,27 @@ export default function App() {
     setIsDeepThinking(shouldThinkDeepNow);
 
     // Universal Pose-Lock Promise Gate:
-    // Video personas (JAILA & JAY-RIO) unlock ONLY on the active pose video's onEnded (with 6000ms safety timeout);
-    // JAI Mandala unlocks after its rhythmic thinking cycle.
-    const thinkLockPromise = preserveJayRioIntroLock
-      ? thinkLockPromiseRef.current
-      : skinMode === 'neutral'
-        ? acquireThinkLock(Math.min(POSE_LOCK_SAFETY_TIMEOUT_MS, Math.max(1200, pacingPlan.targetMs)))
-        : acquireThinkLock(POSE_LOCK_SAFETY_TIMEOUT_MS);
+    // Bypass immediately for JAI Mandala (neutral) or when the target persona <video> is paused/blocked;
+    // otherwise wait for the active pose video's onEnded (capped at POSE_LOCK_SAFETY_TIMEOUT_MS = 3500ms).
+    const activeTargetVideo =
+      skinMode === 'female'
+        ? (shouldThinkDeepNow ? thinkDeepVideoRef.current : thinkingVideoRef.current)
+        : skinMode === 'real'
+          ? (preserveJayRioIntroLock ? jayRioIntroVideoRef.current : jayRioIdleVideoRef.current)
+          : null;
+    const isTargetVideoBlocked =
+      !activeTargetVideo || activeTargetVideo.paused || activeTargetVideo.readyState < 2;
+
+    if (skinMode === 'neutral' || isTargetVideoBlocked) {
+      resolveThinkLock();
+    }
+
+    const thinkLockPromise =
+      skinMode === 'neutral' || isTargetVideoBlocked
+        ? Promise.resolve()
+        : preserveJayRioIntroLock
+          ? thinkLockPromiseRef.current
+          : acquireThinkLock(POSE_LOCK_SAFETY_TIMEOUT_MS);
 
     fsmStateRef.current = 'THINKING';
     setFsmState('THINKING');
@@ -3066,11 +3124,8 @@ export default function App() {
 
     const [resolved] = await Promise.all([resolveQueryPayload(), pacingDelay, thinkLockPromise]);
 
-    // If the pose escalated mid-flight (e.g., jaila-thinking.mp4 -> jaila-think-deep.mp4 at 1.8s),
-    // wait for the newly acquired pose onEnded gate before rendering the reply or firing TTS.
-    while (isPoseLockActiveRef.current && thoughtRunGenRef.current === runId) {
-      await thinkLockPromiseRef.current;
-    }
+    // Release any remaining pose lock before rendering the reply and firing TTS
+    resolveThinkLock();
 
     if (thoughtRunGenRef.current !== runId) {
       return;
@@ -3435,7 +3490,10 @@ export default function App() {
                   return (
                     <button
                       key={mode}
-                      onClick={() => handlePersonaSwitch(mode)}
+                      onClick={() => {
+                        unlockAudioOnGesture();
+                        handlePersonaSwitch(mode);
+                      }}
                       className={`gravitar-glass-pill rounded-full px-3 py-1 text-xs font-semibold tracking-wider whitespace-nowrap transition-all cursor-pointer font-mono uppercase ${tintClasses}`}
                     >
                       {label}
