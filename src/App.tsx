@@ -838,6 +838,7 @@ export default function App() {
   const [isMusicGenOpen, setIsMusicGenOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [showForgeBar, setShowForgeBar] = useState(false);
   const [isSparksPickerOpen, setIsSparksPickerOpen] = useState(false);
   const [selectedSparkId, setSelectedSparkId] = useState('');
   const sparksPickerRef = useRef<HTMLDivElement | null>(null);
@@ -3326,15 +3327,15 @@ export default function App() {
       <canvas ref={canvasElemRef} className="hidden" />
 
       {/* HEADER */}
-      <header className="px-3 sm:px-6 py-2.5 sm:py-3.5 pt-[max(0.75rem,env(safe-area-inset-top))] border-b border-cyan-500/25 bg-[#0a081e]/80 flex items-center justify-between z-30">
-        <div className="flex items-center gap-3 min-w-0">
+      <header className="flex items-center justify-between gap-2 px-3 sm:px-6 py-2.5 pt-[max(0.75rem,env(safe-area-inset-top))] border-b border-cyan-500/25 bg-[#0a081e]/80 z-30">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <div
             onClick={() => {
               if (secretKnockRef.current.registerTap()) {
                 setShowDevDock((prev) => !prev);
               }
             }}
-            className="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-400 via-indigo-500 to-purple-500 flex items-center justify-center font-black text-black text-lg shadow-[0_0_15px_rgba(0,255,255,0.4)] overflow-hidden cursor-pointer select-none"
+            className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gradient-to-tr from-cyan-400 via-indigo-500 to-purple-500 flex items-center justify-center font-black text-black text-lg shadow-[0_0_15px_rgba(0,255,255,0.4)] overflow-hidden cursor-pointer select-none"
           >
             <img 
               src="/assets/jai-mandala.jpg" 
@@ -3351,39 +3352,55 @@ export default function App() {
               }}
             />
           </div>
-          <div>
-            <h1 className="text-sm font-extrabold tracking-wider text-cyan-300">
-              JAI-VERSE&apos;S DIGITAL ASSISTANT (v6.0)
+          <div className="min-w-0">
+            <h1 className="text-xs sm:text-sm font-extrabold tracking-wide text-cyan-300 leading-tight truncate">
+              JAI DIGITAL ASSISTANT <span className="text-[10px] sm:text-xs font-mono text-cyan-200/80">(v6.0)</span>
             </h1>
-            <p className="text-[10px] uppercase tracking-widest text-slate-400 font-mono">
+            <p className="hidden sm:block text-[10px] uppercase tracking-widest text-slate-400 font-mono truncate">
               Thought-Partner &amp; Local-First Neuro-Symbolic Engine
             </p>
           </div>
         </div>
 
         {/* Action Header Items */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Collapsible Forge Bar Toggle */}
+          <button
+            type="button"
+            aria-expanded={showForgeBar}
+            onClick={() => setShowForgeBar((prev) => !prev)}
+            className={`shrink-0 flex items-center gap-1 px-2 py-1.5 rounded-lg border text-[10px] sm:text-xs font-mono font-bold transition-all cursor-pointer shadow-xs whitespace-nowrap ${
+              showForgeBar
+                ? 'border-cyan-400/70 bg-cyan-500/25 text-cyan-100'
+                : 'border-cyan-500/35 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300'
+            }`}
+            title="Toggle Sovereign Forges"
+          >
+            <Sparkles className="w-3 h-3 shrink-0" />
+            <span>Forges</span>
+          </button>
+
           {/* Sovereign Vault Tier Badge / Paywall Trigger */}
           <button
             onClick={() => {
               setPaywallTargetTool(null);
               setIsPaywallOpen(true);
             }}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-mono font-bold transition-all cursor-pointer shadow-xs ${
+            className={`shrink-0 flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg border text-[10px] sm:text-xs font-mono font-bold transition-all cursor-pointer shadow-xs whitespace-nowrap ${
               subscriptionTier === 'premium'
                 ? 'border-emerald-500/50 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300'
                 : 'border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300'
             }`}
             title="View Sovereign Compute Tier & Pass"
           >
-            <Zap className={`w-3.5 h-3.5 ${subscriptionTier === 'premium' ? 'text-emerald-400 fill-emerald-400' : 'text-amber-400'}`} />
+            <Zap className={`w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 ${subscriptionTier === 'premium' ? 'text-emerald-400 fill-emerald-400' : 'text-amber-400'}`} />
             <span>{subscriptionTier === 'premium' ? 'VAULT PRO ⚡' : 'FREE SAMPLER'}</span>
           </button>
 
           {/* Sovereign Profile (Auth Trigger) */}
           <button
             onClick={() => setIsAuthModalOpen(true)}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 text-xs font-mono transition-all cursor-pointer shadow-xs"
+            className="shrink-0 flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 text-xs font-mono transition-all cursor-pointer shadow-xs"
             title="Sovereign Profile & Firebase Synchronization"
           >
             {currentUser?.photoURL ? (
@@ -3399,7 +3416,7 @@ export default function App() {
           {/* Settings Drawer Toggle */}
           <button
             onClick={() => setIsDrawerOpen(true)}
-            className="p-2 rounded-lg border border-slate-700 bg-slate-900/60 hover:border-cyan-400 text-slate-300 text-xs transition-colors cursor-pointer"
+            className="shrink-0 p-1.5 sm:p-2 rounded-lg border border-slate-700 bg-slate-900/60 hover:border-cyan-400 text-slate-300 text-xs transition-colors cursor-pointer"
             title="Telemetry & Audio Controls"
           >
             <SlidersHorizontal className="w-4 h-4" />
@@ -3413,89 +3430,91 @@ export default function App() {
         {/* LEFT STAGE: Visualizer & Action Triggers (5 cols) */}
         <section className="lg:col-span-5 gravitar-glass-hud rounded-2xl p-5 flex flex-col justify-between overflow-y-auto custom-scroll relative">
           
-          {/* Top Stage Header: Single Horizontal Row — 4 Toolchain Mini-Cards (Left) & Mood/Persona Stack (Right) */}
-          <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 mb-2">
-            {/* Left Cluster: Compact 4-Column Sovereign Toolchain Mini-Cards */}
-            <div
-              className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-1.5 w-full sm:w-auto sm:flex-1 min-w-0 sm:max-w-[310px]"
-              role="group"
-              aria-label="Sovereign Toolchains"
-            >
-              {([
-                {
-                  key: 'liveVoice' as ForgeToolKey,
-                  line1: 'Live',
-                  line2: 'Voice',
-                  title: 'Connect to Gemini Live API',
-                  icon: <Radio className="w-3 h-3 mb-0.5 shrink-0 animate-pulse" />,
-                  cardClasses: 'border-cyan-500/40 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300',
-                },
-                {
-                  key: 'visualForge' as ForgeToolKey,
-                  line1: 'Visual',
-                  line2: 'Forge',
-                  title: 'Generate & Edit Images with Nano Banana 2',
-                  icon: <ImageIcon className="w-3 h-3 mb-0.5 shrink-0" />,
-                  cardClasses: 'border-blue-500/40 bg-blue-500/10 hover:bg-blue-500/20 text-blue-300',
-                },
-                {
-                  key: 'motionForge' as ForgeToolKey,
-                  line1: 'Motion',
-                  line2: 'Forge',
-                  title: 'Generate Videos with Veo 3',
-                  icon: <Video className="w-3 h-3 mb-0.5 shrink-0" />,
-                  cardClasses: 'border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300',
-                },
-                {
-                  key: 'audioForge' as ForgeToolKey,
-                  line1: 'Audio',
-                  line2: 'Forge',
-                  title: 'Synthesize Music with Lyria 3',
-                  icon: <Music className="w-3 h-3 mb-0.5 shrink-0" />,
-                  cardClasses: 'border-purple-500/40 bg-purple-500/10 hover:bg-purple-500/20 text-purple-300',
-                },
-              ]).map((tool) => {
-                const isPro = subscriptionTier === 'premium';
-                const isFreeAvailable = canUseForge(tool.key);
-                const badgeText = isPro
-                  ? 'PRO'
-                  : isFreeAvailable
-                    ? '1/1 FREE'
-                    : `0/1 • ${getDaysUntilReset(tool.key)}D`;
-                const badgeClasses = isPro
-                  ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
-                  : isFreeAvailable
-                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                    : 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+          {/* Top Stage Header: Collapsible 4-Across Forges + Single-Row Mood/Persona Controls */}
+          <div className="flex flex-col gap-2 mb-2">
+            {/* On-Demand Compact 4-Across Sovereign Toolchain Row */}
+            {showForgeBar && (
+              <div
+                className="grid grid-cols-4 gap-1.5 px-2 py-2 w-full rounded-xl border border-white/10 bg-slate-950/60"
+                role="group"
+                aria-label="Sovereign Toolchains"
+              >
+                {([
+                  {
+                    key: 'liveVoice' as ForgeToolKey,
+                    line1: 'Live',
+                    line2: 'Voice',
+                    title: 'Connect to Gemini Live API',
+                    icon: <Radio className="w-3 h-3 mb-0.5 shrink-0 animate-pulse" />,
+                    cardClasses: 'border-cyan-500/40 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300',
+                  },
+                  {
+                    key: 'visualForge' as ForgeToolKey,
+                    line1: 'Visual',
+                    line2: 'Forge',
+                    title: 'Generate & Edit Images with Nano Banana 2',
+                    icon: <ImageIcon className="w-3 h-3 mb-0.5 shrink-0" />,
+                    cardClasses: 'border-blue-500/40 bg-blue-500/10 hover:bg-blue-500/20 text-blue-300',
+                  },
+                  {
+                    key: 'motionForge' as ForgeToolKey,
+                    line1: 'Motion',
+                    line2: 'Forge',
+                    title: 'Generate Videos with Veo 3',
+                    icon: <Video className="w-3 h-3 mb-0.5 shrink-0" />,
+                    cardClasses: 'border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300',
+                  },
+                  {
+                    key: 'audioForge' as ForgeToolKey,
+                    line1: 'Audio',
+                    line2: 'Forge',
+                    title: 'Synthesize Music with Lyria 3',
+                    icon: <Music className="w-3 h-3 mb-0.5 shrink-0" />,
+                    cardClasses: 'border-purple-500/40 bg-purple-500/10 hover:bg-purple-500/20 text-purple-300',
+                  },
+                ]).map((tool) => {
+                  const isPro = subscriptionTier === 'premium';
+                  const isFreeAvailable = canUseForge(tool.key);
+                  const badgeText = isPro
+                    ? 'PRO'
+                    : isFreeAvailable
+                      ? '1/1 FREE'
+                      : `0/1 • ${getDaysUntilReset(tool.key)}D`;
+                  const badgeClasses = isPro
+                    ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
+                    : isFreeAvailable
+                      ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                      : 'bg-amber-500/20 text-amber-300 border-amber-500/40';
 
-                return (
-                  <button
-                    key={tool.key}
-                    type="button"
-                    onClick={() => handleForgeTrigger(tool.key)}
-                    title={`${tool.title} (${isPro ? 'Pro · Unlimited' : isFreeAvailable ? '1/1 Free Weekly Pass' : `0/1 · Resets in ${getDaysUntilReset(tool.key)}d`})`}
-                    className={`flex flex-col items-center justify-center p-1.5 rounded-xl border transition-all cursor-pointer shadow-xs active:scale-95 min-w-0 ${tool.cardClasses}`}
-                  >
-                    {tool.icon}
-                    <span className="text-[9px] leading-[1.1] font-bold font-mono text-center">
-                      <span className="block">{tool.line1}</span>
-                      <span className="block">{tool.line2}</span>
-                    </span>
-                    <span
-                      className={`mt-1 text-[7px] leading-none font-mono font-bold px-1 py-0.5 rounded-full border whitespace-nowrap ${badgeClasses}`}
+                  return (
+                    <button
+                      key={tool.key}
+                      type="button"
+                      onClick={() => handleForgeTrigger(tool.key)}
+                      title={`${tool.title} (${isPro ? 'Pro · Unlimited' : isFreeAvailable ? '1/1 Free Weekly Pass' : `0/1 · Resets in ${getDaysUntilReset(tool.key)}d`})`}
+                      className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-xl border transition-all cursor-pointer shadow-xs active:scale-95 min-w-0 ${tool.cardClasses}`}
                     >
-                      {badgeText}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+                      {tool.icon}
+                      <span className="text-[10px] leading-tight font-bold font-mono text-center">
+                        <span className="block">{tool.line1}</span>
+                        <span className="block">{tool.line2}</span>
+                      </span>
+                      <span
+                        className={`mt-0.5 text-[7px] leading-none font-mono font-bold px-1 py-0.5 rounded-full border whitespace-nowrap ${badgeClasses}`}
+                      >
+                        {badgeText}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
-            {/* Right Cluster: Backdrop Mood Switcher Stacked Directly Above Persona Triad Pills */}
-            <div className="flex flex-col items-end justify-center gap-1.5 shrink-0 ml-auto">
+            {/* Single-Row Compact Controls Bar: Backdrop Mood (Left) & Persona Pills (Right) */}
+            <div className="flex items-center justify-between gap-2 w-full">
               {/* Compact 3-Option Backdrop Mood Switcher */}
               <div
-                className="gravitar-glass-switcher rounded-full p-0.5 flex items-center gap-0.5"
+                className="gravitar-glass-switcher rounded-full p-0.5 flex items-center gap-0.5 shrink-0"
                 role="group"
                 aria-label="Backdrop Mood Treatment"
               >
@@ -3523,8 +3542,8 @@ export default function App() {
                 })}
               </div>
 
-              {/* Triad Mode Pills */}
-              <div className="flex items-center justify-end gap-[6px]">
+              {/* Persona Mode Pills */}
+              <div className="flex items-center justify-end gap-1.5 shrink-0">
                 {(['neutral', /* 'real', */ 'female'] as SkinMode[]).map((mode) => {
                   const isActive = skinMode === mode;
                   const label = mode === 'neutral' ? 'JAI' : mode === 'real' ? 'JAY-RIO' : 'JAILA';
@@ -3549,7 +3568,7 @@ export default function App() {
                         unlockAudioOnGesture();
                         handlePersonaSwitch(mode);
                       }}
-                      className={`gravitar-glass-pill rounded-full px-3 py-1 text-xs font-semibold tracking-wider whitespace-nowrap transition-all cursor-pointer font-mono uppercase ${tintClasses}`}
+                      className={`gravitar-glass-pill rounded-full px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold tracking-wider whitespace-nowrap transition-all cursor-pointer font-mono uppercase ${tintClasses}`}
                     >
                       {label}
                     </button>
@@ -3640,11 +3659,11 @@ export default function App() {
                       : 'bg-cyan-400/15 opacity-80'
                   }`} />
                   {/* Outer Dashed Orbiting Ring */}
-                  <div className="w-full h-full rounded-full border border-dashed border-cyan-400/80 animate-[spin_25s_linear_infinite]" />
+                  <div className="w-full h-full rounded-full border border-dashed border-cyan-400/80" />
                   {/* Secondary Inverted Orbiting Ring */}
-                  <div className="w-[92%] h-[92%] rounded-full border-2 border-fuchsia-500/80 absolute animate-[spin_15s_linear_infinite_reverse]" />
+                  <div className="w-[92%] h-[92%] rounded-full border-2 border-fuchsia-500/80 absolute" />
                   {/* Breathing / Pulse Glow Ring */}
-                  <div className="w-[86%] h-[86%] rounded-full border border-cyan-300/75 absolute animate-[ping_4s_ease-in-out_infinite]" />
+                  <div className="w-[86%] h-[86%] rounded-full border border-cyan-300/75 absolute" />
 
                   {/* Hero Image Logo bound to MANDALA mode */}
                   <div className="absolute inset-0 z-10 flex items-center justify-center">
