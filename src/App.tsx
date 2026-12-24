@@ -3318,7 +3318,7 @@ export default function App() {
       {/* Subtle Blurred Astronomical Cosmos Backdrop */}
       <div
         aria-hidden="true"
-        className="jai-cosmos-backdrop fixed inset-0 z-0 pointer-events-none blur-[2px] opacity-35"
+        className="jai-cosmos-backdrop fixed inset-0 z-0 pointer-events-none opacity-35"
       />
       
       {/* Hidden ocular nerve video & canvas */}
@@ -3326,7 +3326,7 @@ export default function App() {
       <canvas ref={canvasElemRef} className="hidden" />
 
       {/* HEADER */}
-      <header className="px-3 sm:px-6 py-2.5 sm:py-3.5 pt-[max(0.75rem,env(safe-area-inset-top))] border-b border-cyan-500/25 bg-[#0a081e]/80 backdrop-blur-md flex items-center justify-between z-30">
+      <header className="px-3 sm:px-6 py-2.5 sm:py-3.5 pt-[max(0.75rem,env(safe-area-inset-top))] border-b border-cyan-500/25 bg-[#0a081e]/80 flex items-center justify-between z-30">
         <div className="flex items-center gap-3 min-w-0">
           <div
             onClick={() => {
@@ -3339,7 +3339,7 @@ export default function App() {
             <img 
               src="/assets/jai-mandala.jpg" 
               alt="Jai Logo" 
-              className="w-full h-full object-contain"
+              className={`w-full h-full object-contain${fsmState === 'THINKING' || Boolean(activeThoughtStream) ? ' jai-thinking-spin' : ''}`}
               onError={(e) => {
                 e.currentTarget.style.display = 'none';
                 const parent = e.currentTarget.parentElement;
@@ -3630,11 +3630,11 @@ export default function App() {
                   className={`gravitar-mandala-frame cursor-pointer relative flex items-center justify-center transition-transform duration-500 ${
                     fsmState === 'SPEAKING'
                       ? 'scale-[1.04] drop-shadow-[0_0_42px_rgba(0,255,255,0.9)]'
-                      : 'scale-100 drop-shadow-[0_0_26px_rgba(0,255,255,0.75)]'
+                      : 'scale-100'
                   }`}
                 >
                   {/* Proportional Ambient Radial Glow */}
-                  <div className={`absolute w-[84%] h-[84%] rounded-full pointer-events-none blur-2xl transition-opacity duration-300 ${
+                  <div className={`absolute w-[84%] h-[84%] rounded-full pointer-events-none transition-opacity duration-300 ${
                     fsmState === 'SPEAKING'
                       ? 'bg-cyan-400/25 opacity-100'
                       : 'bg-cyan-400/15 opacity-80'
@@ -4225,7 +4225,7 @@ export default function App() {
 
           {/* GIANT MULTI-LINE "CHOCOLATE BAR" CHAT COMPOSER */}
           <div className="my-2">
-            <div className="relative rounded-2xl bg-slate-950/75 backdrop-blur-md border border-slate-700/80 hover:border-cyan-500/40 focus-within:border-cyan-400/80 focus-within:ring-1 focus-within:ring-cyan-400/25 shadow-[inset_0_2px_12px_rgba(0,0,0,0.5)] transition-all">
+            <div className="relative rounded-2xl bg-slate-950/75 border border-slate-700/80 hover:border-cyan-500/40 focus-within:border-cyan-400/80 focus-within:ring-1 focus-within:ring-cyan-400/25 shadow-[inset_0_2px_12px_rgba(0,0,0,0.5)] transition-all">
               <textarea
                 id="ai-prompt-textarea"
                 rows={5}
