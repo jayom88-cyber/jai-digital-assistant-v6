@@ -639,7 +639,10 @@ function SpeechToggleGlyph({ icon }: { icon: SpeechToggleIcon }) {
 export default function App() {
   // Theme & State
   const [theme, setTheme] = useState<ThemeMode>('dark');
-  const [skinMode, setSkinMode] = useState<SkinMode>('neutral');
+  const [skinMode, setSkinMode] = useState<SkinMode>(() => {
+    const initial = 'neutral' as string;
+    return initial === 'jay-rio' || initial === 'male' || initial === 'real' ? 'female' : (initial as SkinMode);
+  });
   const [backdropMood, setBackdropMood] = useState<BackdropMood>(() => {
     if (typeof window !== 'undefined') {
       try {
@@ -3471,7 +3474,7 @@ export default function App() {
 
               {/* Triad Mode Pills */}
               <div className="flex items-center justify-end gap-[6px]">
-                {(['neutral', 'real', 'female'] as SkinMode[]).map((mode) => {
+                {(['neutral', /* 'real', */ 'female'] as SkinMode[]).map((mode) => {
                   const isActive = skinMode === mode;
                   const label = mode === 'neutral' ? 'JAI' : mode === 'real' ? 'JAY-RIO' : 'JAILA';
                   const tintClasses =

@@ -209,7 +209,12 @@ class GeminiLiveVoicePlayer {
   public speak(text: string, options: GeminiLiveSpeakOptions): Promise<boolean> {
     this.stop();
 
-    if (typeof window === 'undefined' || !navigator.onLine || !text.trim()) {
+    if (
+      typeof window === 'undefined' ||
+      window.location.hostname.includes('vercel.app') ||
+      !navigator.onLine ||
+      !text.trim()
+    ) {
       return Promise.resolve(false);
     }
 
