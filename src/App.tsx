@@ -1005,6 +1005,7 @@ export default function App() {
 
   // Refs for audio pipeline
   const recognitionRef = useRef<any>(null);
+  const micStreamRef = useRef<MediaStream | null>(null);
   const isRecordingRef = useRef(false);
   const currentChunksRef = useRef<string[]>([]);
   const watchdogTimerRef = useRef<number | null>(null);
@@ -1561,14 +1562,41 @@ export default function App() {
       }
       if (typeof window !== 'undefined' && window.speechSynthesis) {
         window.speechSynthesis.resume();
-        const primer = new SpeechSynthesisUtterance('');
-        primer.volume = 0;
-        window.speechSynthesis.speak(primer);
+        if (!window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+          const primer = new SpeechSynthesisUtterance('');
+          primer.volume = 0;
+          window.speechSynthesis.speak(primer);
+        }
       }
     } catch {
       // Ignore iOS audio unlock errors
     }
   };
+
+  // One-shot root interaction audio unlock (iOS/mobile Safari & Chrome) for both JAI and JAILA
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let unlocked = false;
+    const handleFirstInteraction = () => {
+      if (unlocked) return;
+      unlocked = true;
+      unlockAudioOnGesture();
+      window.removeEventListener('pointerdown', handleFirstInteraction, true);
+      window.removeEventListener('touchstart', handleFirstInteraction, true);
+      window.removeEventListener('click', handleFirstInteraction, true);
+      window.removeEventListener('keydown', handleFirstInteraction, true);
+    };
+    window.addEventListener('pointerdown', handleFirstInteraction, { capture: true, passive: true });
+    window.addEventListener('touchstart', handleFirstInteraction, { capture: true, passive: true });
+    window.addEventListener('click', handleFirstInteraction, { capture: true, passive: true });
+    window.addEventListener('keydown', handleFirstInteraction, { capture: true, passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', handleFirstInteraction, true);
+      window.removeEventListener('touchstart', handleFirstInteraction, true);
+      window.removeEventListener('click', handleFirstInteraction, true);
+      window.removeEventListener('keydown', handleFirstInteraction, true);
+    };
+  }, []);
 
   // Primary voice pipeline: Gemini Native Live Audio Stream (falls back to browser speechSynthesis only if offline/unavailable)
   const speakAutonomousResponse = async (text: string, msgId?: string) => {
@@ -1685,6 +1713,9 @@ export default function App() {
     const transition = resolveSpeechToggleTransition(speechPlaybackStatusRef.current, isSameTarget);
 
     if (transition.action === 'pause') {
+      if (isPoseLockActiveRef.current) {
+        resolveThinkLock();
+      }
       clearWatchdog();
       speechPlaybackStatusRef.current = 'paused';
       setSpeechPlaybackStatus('paused');
@@ -1760,6 +1791,9 @@ export default function App() {
 
   // Atomic teardown + clean persona activation handshake (JAI / JAY-RIO / JAILA)
   const handlePersonaSwitch = (nextMode: SkinMode) => {
+    if (isPoseLockActiveRef.current) {
+      resolveThinkLock();
+    }
     if (nextMode === skinMode) return;
     triggerHaptic('light');
 
@@ -2283,6 +2317,7 @@ export default function App() {
     if (typeof document === 'undefined' || typeof window === 'undefined') return;
 
     const handleHidden = () => {
+      stopSpeechRecognition(true);
       if (lastHiddenAtRef.current === null) {
         lastHiddenAtRef.current = Date.now();
       }
@@ -2608,6 +2643,10 @@ export default function App() {
     recognitionRef.current = null;
     if (rec) {
       try {
+        rec.onstart = null;
+        rec.onresult = null;
+        rec.onerror = null;
+        rec.onend = null;
         if (abort && typeof rec.abort === 'function') {
           rec.abort();
         } else {
@@ -2616,6 +2655,14 @@ export default function App() {
       } catch {
         // Ignore stop/abort errors on already-ended sessions
       }
+    }
+    if (micStreamRef.current) {
+      try {
+        micStreamRef.current.getTracks().forEach((track) => track.stop());
+      } catch {
+        // Ignore media track stop errors
+      }
+      micStreamRef.current = null;
     }
     isRecordingRef.current = false;
     setIsMicListening(false);
@@ -2873,6 +2920,9 @@ export default function App() {
     triggerHaptic('light');
     if (isRecordingRef.current) {
       stopSpeechRecognition(true);
+      if (isPoseLockActiveRef.current) {
+        resolveThinkLock();
+      }
       if (handsFreeModeRef.current) {
         handsFreeModeRef.current = false;
         setHandsFreeMode(false);
@@ -2970,6 +3020,7 @@ export default function App() {
       speechPlaybackStatusRef.current !== 'idle' ||
       matchesBargeInInterjection(query);
     if (isBargeInInterrupt) {
+      resolveThinkLock();
       geminiLiveVoice.stop();
       liveAudioActiveRef.current = false;
       setIsLiveAudioActive(false);
