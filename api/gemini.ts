@@ -1,5 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
-import { buildSystemInstruction, type AssistantPersona } from '../src/coreConstitution';
+import { buildSystemInstruction, type AssistantPersona } from '../src/coreConstitution.js';
 
 interface VercelRequestLike {
   method?: string;
