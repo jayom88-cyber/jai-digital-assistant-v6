@@ -8,6 +8,7 @@ import dotenv from 'dotenv';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
+import { buildSystemInstruction, type AssistantPersona } from './src/coreConstitution';
 
 dotenv.config();
 
@@ -361,7 +362,7 @@ function buildLiveSystemInstruction(opts: { purpose: string; tone: string; lang:
 // 1. Standard text & multimodal inference endpoint
 app.post('/api/gemini', textApiLimiter, async (req, res) => {
   try {
-    const { prompt, mode, model, imageBase64 } = req.body;
+    const { prompt, mode, model, imageBase64, persona } = req.body;
 
     if (!prompt && !imageBase64) {
       return res.status(400).json({ error: 'Prompt or image context is required' });
@@ -376,7 +377,8 @@ app.post('/api/gemini', textApiLimiter, async (req, res) => {
       });
     }
 
-    let systemInstruction = `You are JAILA (JAI-VERSE's Digital Assistant v6.0), a sovereign, neuro-symbolic thought-partner and omnistack engine.\n\n${JAILA_IDENTITY_KERNEL}`;
+    const activePersona: AssistantPersona = persona === 'jai' ? 'jai' : 'jaila';
+    let systemInstruction = `${buildSystemInstruction(activePersona)}\n\nYou are JAILA (JAI-VERSE's Digital Assistant v6.0), a sovereign, neuro-symbolic thought-partner and omnistack engine.\n\n${JAILA_IDENTITY_KERNEL}`;
     if (mode === "Short & Punchy") {
       systemInstruction += "\n\nBe ultra-concise, sharp, punchy, direct (1-3 sentences max).";
     } else if (mode === "Genius-Philosopher") {
