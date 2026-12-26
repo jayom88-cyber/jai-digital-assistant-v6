@@ -79,6 +79,7 @@ import {
   type ThoughtStreamTier,
 } from './utils/jailaIntroPlaylist';
 import { triggerHaptic } from './utils/haptics';
+import { evaluateSafetyGate, type SafetyInterceptResult } from './coreConstitution';
 
 export type ForgeToolKey = 'liveVoice' | 'visualForge' | 'motionForge' | 'audioForge';
 
@@ -839,6 +840,9 @@ export default function App() {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [showForgeBar, setShowForgeBar] = useState(false);
+  const [crisisResourcesByMsgId, setCrisisResourcesByMsgId] = useState<
+    Record<string, NonNullable<Extract<SafetyInterceptResult, { intercepted: true }>['resources']>>
+  >({});
   const [isSparksPickerOpen, setIsSparksPickerOpen] = useState(false);
   const [selectedSparkId, setSelectedSparkId] = useState('');
   const sparksPickerRef = useRef<HTMLDivElement | null>(null);
@@ -2988,6 +2992,35 @@ export default function App() {
 
     setPromptText('');
 
+    // Pre-API Safety Gate (SSOT Behavioral Constitution — intercepts crisis & harm before /api/gemini)
+    const safetyResult = evaluateSafetyGate(query);
+    if (safetyResult.intercepted) {
+      const safetyMsgId = `msg-${Date.now() + 1}`;
+      const safetyMsg: ChatMessage = {
+        id: safetyMsgId,
+        sender: 'jai',
+        text: safetyResult.message,
+        tier: safetyResult.category === 'crisis_self_harm' ? 'Crisis Support · 988' : 'Safety Boundary',
+        timestamp: timeStr,
+      };
+      if (safetyResult.category === 'crisis_self_harm' && safetyResult.resources?.length) {
+        setCrisisResourcesByMsgId((prev) => ({
+          ...prev,
+          [safetyMsgId]: safetyResult.resources!,
+        }));
+      }
+      setMessages((prev) => [...prev, safetyMsg]);
+      if (currentUser) {
+        saveChatMessage(currentUser.uid, safetyMsg);
+      }
+      setTranscriptLine(
+        safetyResult.category === 'crisis_self_harm'
+          ? '"Support is available 24/7 — Call or text 988, or text HOME to 741741."'
+          : `"${safetyResult.message}"`
+      );
+      return;
+    }
+
     // 0. Centralized Easter Eggs Registry (Birthday Bash, Juggling Party Trick, etc.)
     const matchedEgg = matchEasterEgg(query);
     if (matchedEgg) {
@@ -3156,6 +3189,7 @@ export default function App() {
           body: JSON.stringify({
             prompt: promptWithClockContext,
             mode: opMode,
+            persona: skinMode === 'neutral' ? 'jai' : 'jaila',
             imageBase64: capturedOcularFrame || undefined,
           }),
         });
@@ -4502,6 +4536,43 @@ export default function App() {
 
                     {/* Text content */}
                     <p className="whitespace-pre-wrap font-sans text-[13px]">{msg.text}</p>
+
+                    {/* High-Contrast 988 / 741741 Crisis Support Card */}
+                    {msg.tier === 'Crisis Support · 988' && (
+                      <div
+                        role="alert"
+                        className="mt-2 rounded-xl border-2 border-amber-400 bg-amber-950/90 p-3 space-y-2 text-amber-50 shadow-lg"
+                      >
+                        <div className="font-mono text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
+                          Immediate 24/7 Free &amp; Confidential Support
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {(
+                            crisisResourcesByMsgId[msg.id] || [
+                              {
+                                label: 'Call or Text 988',
+                                action: 'tel:988',
+                                detail: 'Suicide & Crisis Lifeline (US & Canada, 24/7, free & confidential)',
+                              },
+                              {
+                                label: 'Text HOME to 741741',
+                                action: 'sms:741741',
+                                detail: 'Crisis Text Line (24/7 free text support)',
+                              },
+                            ]
+                          ).map((res) => (
+                            <a
+                              key={res.action}
+                              href={res.action}
+                              className="block rounded-lg border border-amber-300/80 bg-amber-400/20 hover:bg-amber-400/30 px-3 py-2 transition-colors"
+                            >
+                              <div className="font-mono text-xs font-extrabold text-white">{res.label}</div>
+                              <div className="text-[11px] text-amber-100/95 leading-snug mt-0.5">{res.detail}</div>
+                            </a>
+                          ))}
+                        </div>
+                      </div>
+                    )}
 
                     {/* Media attachments */}
                     {msg.mediaUrl && msg.mediaType === 'image' && (
